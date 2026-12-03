@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "WiT Circle Logo with Background.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
