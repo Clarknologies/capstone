@@ -8,7 +8,17 @@
 import SwiftUI
 
 struct DiscoverView: View {
+    @State private var selectedItem: Int = 1
     var body: some View {
+        Picker(selection: $selectedItem) {
+            Text("All Events").tag(1)
+            Text("Sports & Intramural").tag(2)
+            Text("Clubs & Activities").tag(3)
+        } label: {
+            Text("Categories")
+        }
+        .pickerStyle(.segmented)
+
         List {
             EventSection()
             EventSection("Tomorrow")
@@ -29,7 +39,7 @@ struct EventSection: View {
 
     var body: some View {
         Section {
-            ForEach(0..<5, id: \.self) { _ in
+            ForEach(0..<3, id: \.self) { _ in
                 NavigationLink {
                     EventDetailView()
                 } label: {

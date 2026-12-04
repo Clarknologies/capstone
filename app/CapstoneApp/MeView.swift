@@ -30,10 +30,12 @@ struct MeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Divider()
-            EventSection("Organized")
-            EventSection("Attending")
-            EventSection("Previous Events")
-            
+            VStack(alignment: .leading) {
+                EventSection("Organized")
+                EventSection("Attending")
+                EventSection("Previous Events")
+            }
+
         }
         .toolbar {
             ToolbarItem(placement: .automatic) {

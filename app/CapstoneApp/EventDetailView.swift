@@ -122,11 +122,10 @@ struct EventDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 //                
-//                Map()
-//                    .frame(alignment: .leading)
-//                    .frame(height: 250)
-//                    .disabled(true)
-//                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                Map()
+                    .frame(alignment: .leading)
+                    .frame(height: 250)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
                     .padding(.bottom)
                 
                 Text("Description")
