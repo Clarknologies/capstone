@@ -42,6 +42,6 @@ func main() {
 		WriteTimeout: 15 * time.Second,
 		Handler:      mux,
 	}
-	fmt.Println("Running on :8080")
+	fmt.Printf("Running on %s\n", httpSrv.Addr)
 	log.Fatal(httpSrv.ListenAndServe())
 }

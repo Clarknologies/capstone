@@ -140,17 +140,25 @@ func (ns NullRsvpStatus) Value() (driver.Value, error) {
 }
 
 type Club struct {
-	ClubID      pgtype.UUID `json:"club_id"`
-	DisplayName string      `json:"display_name"`
-	Description pgtype.Text `json:"description"`
+	ClubID       pgtype.UUID `json:"club_id"`
+	DisplayName  string      `json:"display_name"`
+	SchoolDomain string      `json:"school_domain"`
+	Description  pgtype.Text `json:"description"`
+}
+
+type ClubUser struct {
+	ClubID    pgtype.UUID        `json:"club_id"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Event struct {
 	EventID                   pgtype.UUID        `json:"event_id"`
 	EventName                 string             `json:"event_name"`
 	Status                    EventStatus        `json:"status"`
+	SchoolDomain              string             `json:"school_domain"`
 	Description               pgtype.Text        `json:"description"`
-	LocationDisplayName       string             `json:"location_display_name"`
+	LocationDisplayName       pgtype.Text        `json:"location_display_name"`
 	Longitude                 pgtype.Numeric     `json:"longitude"`
 	Latitude                  pgtype.Numeric     `json:"latitude"`
 	EventTimeStart            pgtype.Timestamptz `json:"event_time_start"`
@@ -177,12 +185,21 @@ type EventTag struct {
 	TagName string `json:"tag_name"`
 }
 
-type User struct {
+type Rsvp struct {
 	UserID    pgtype.UUID        `json:"user_id"`
-	FirstName string             `json:"first_name"`
-	LastName  string             `json:"last_name"`
-	Email     string             `json:"email"`
+	EventID   pgtype.UUID        `json:"event_id"`
+	Status    RsvpStatus         `json:"status"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
+type User struct {
+	UserID       pgtype.UUID        `json:"user_id"`
+	FirstName    string             `json:"first_name"`
+	LastName     string             `json:"last_name"`
+	Email        string             `json:"email"`
+	SchoolDomain string             `json:"school_domain"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 }
 
 type UserCategoryFollow struct {
@@ -193,12 +210,6 @@ type UserCategoryFollow struct {
 type UserClubFollow struct {
 	UserID pgtype.UUID `json:"user_id"`
 	ClubID pgtype.UUID `json:"club_id"`
-}
-
-type UserRsvp struct {
-	UserID  pgtype.UUID `json:"user_id"`
-	EventID pgtype.UUID `json:"event_id"`
-	Status  RsvpStatus  `json:"status"`
 }
 
 type UserSavedEvent struct {
