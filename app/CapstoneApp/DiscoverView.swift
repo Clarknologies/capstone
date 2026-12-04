@@ -10,19 +10,21 @@ import SwiftUI
 struct DiscoverView: View {
     @State private var selectedItem: Int = 1
     var body: some View {
-        Picker(selection: $selectedItem) {
-            Text("All Events").tag(1)
-            Text("Sports & Intramural").tag(2)
-            Text("Clubs & Activities").tag(3)
-        } label: {
-            Text("Categories")
-        }
-        .pickerStyle(.segmented)
+        VStack {
+            Picker(selection: $selectedItem) {
+                Text("All Events").tag(1)
+                Text("Sports & Intramural").tag(2)
+                Text("Clubs & Activities").tag(3)
+            } label: {
+                Text("Categories")
+            }
+            .pickerStyle(.segmented)
 
-        List {
-            EventSection()
-            EventSection("Tomorrow")
-            EventSection("Wednesday Dec. 3")
+            List {
+                EventSection()
+                EventSection("Tomorrow")
+                EventSection("Wednesday Dec. 3")
+            }
         }
         .navigationTitle("Discover")
         .navigationBarTitleDisplayMode(.inline)
