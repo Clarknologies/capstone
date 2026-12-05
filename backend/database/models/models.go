@@ -153,26 +153,26 @@ type ClubUser struct {
 }
 
 type Event struct {
-	EventID                   pgtype.UUID        `json:"event_id"`
-	EventName                 string             `json:"event_name"`
-	Status                    EventStatus        `json:"status"`
-	SchoolDomain              string             `json:"school_domain"`
-	Description               pgtype.Text        `json:"description"`
-	LocationDisplayName       pgtype.Text        `json:"location_display_name"`
-	Longitude                 pgtype.Numeric     `json:"longitude"`
-	Latitude                  pgtype.Numeric     `json:"latitude"`
-	EventTimeStart            pgtype.Timestamptz `json:"event_time_start"`
-	RescheduledEventTimeStart pgtype.Timestamptz `json:"rescheduled_event_time_start"`
-	EventTimeEnd              pgtype.Timestamptz `json:"event_time_end"`
-	Category                  pgtype.Int4        `json:"category"`
-	SubmittedBy               pgtype.UUID        `json:"submitted_by"`
-	HostedByClub              pgtype.UUID        `json:"hosted_by_club"`
-	HostedByUser              pgtype.UUID        `json:"hosted_by_user"`
-	IsPublic                  bool               `json:"is_public"`
-	Metadata                  map[string]any     `json:"metadata"`
-	Source                    EventSource        `json:"source"`
-	CreatedAt                 pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt                 pgtype.Timestamptz `json:"updated_at"`
+	EventID              pgtype.UUID        `json:"event_id"`
+	Name                 string             `json:"name"`
+	Status               EventStatus        `json:"status"`
+	SchoolDomain         string             `json:"school_domain"`
+	Description          pgtype.Text        `json:"description"`
+	LocationDisplayName  pgtype.Text        `json:"location_display_name"`
+	Longitude            pgtype.Numeric     `json:"longitude"`
+	Latitude             pgtype.Numeric     `json:"latitude"`
+	TimeStart            pgtype.Timestamptz `json:"time_start"`
+	RescheduledTimeStart pgtype.Timestamptz `json:"rescheduled_time_start"`
+	TimeEnd              pgtype.Timestamptz `json:"time_end"`
+	Category             pgtype.Int4        `json:"category"`
+	SubmittedBy          pgtype.UUID        `json:"submitted_by"`
+	HostedByClub         pgtype.UUID        `json:"hosted_by_club"`
+	HostedByUser         pgtype.UUID        `json:"hosted_by_user"`
+	IsPublic             bool               `json:"is_public"`
+	Metadata             map[string]any     `json:"metadata"`
+	Source               EventSource        `json:"source"`
+	CreatedAt            pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
 }
 
 type EventCategory struct {

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	database "github.com/clarknologies/capstone/database/models"
-	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 )
 
@@ -23,15 +23,15 @@ func main() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
 
 	mux := http.NewServeMux()
-	ctx := context.Background()
 	connectionString := os.Getenv("POSTGRES_CONNECTION_STRING")
-	conn, err := pgx.Connect(ctx, connectionString)
+
+	pool, err := pgxpool.New(context.Background(), connectionString)
 	if err != nil {
 		fmt.Println(err)
 	}
-	defer conn.Close(ctx)
+	defer pool.Close()
 
-	srv := Server{q: database.New(conn)}
+	srv := Server{q: database.New(pool)}
 
 	mux.HandleFunc("GET /events", srv.getAllEvents)
 	mux.HandleFunc("GET /events/{eventId}", srv.getEventById)

@@ -6,14 +6,18 @@ import (
 	"net/http"
 	"uuid"
 
+	database "github.com/clarknologies/capstone/database/models"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 func (s *Server) getAllEvents(w http.ResponseWriter, r *http.Request) {
-	events, eventsError := s.q.GetAllEvents(r.Context())
-	if eventsError != nil {
-		log.Println(eventsError)
+	events, err := s.q.GetAllEvents(r.Context(), database.GetAllEventsParams{
+		Offset: 0,
+		Limit:  10,
+	})
+	if err != nil {
+		log.Println(err)
 		return
 	}
 

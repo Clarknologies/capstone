@@ -40,7 +40,7 @@ CREATE TABLE event_categories
     display_name VARCHAR(100) NOT NULL DEFAULT ''
 );
 
-CREATE TABLE event_tags
+CREATE TABLE event_tags -- todo: does this really need to be a table? could we make this an array on an event column?
 (
     id       INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     tag_name VARCHAR(100) NOT NULL
@@ -48,30 +48,30 @@ CREATE TABLE event_tags
 
 CREATE TABLE events
 (
-    event_id                     UUID PRIMARY KEY      DEFAULT uuidv7(),
-    event_name                   VARCHAR(255) NOT NULL,
-    status                       event_status NOT NULL,
-    school_domain                VARCHAR(255) NOT NULL,
-    description                  VARCHAR(500),
-    location_display_name        VARCHAR(100),
-    longitude                    DECIMAL      NOT NULL,
-    latitude                     DECIMAL      NOT NULL,
-    event_time_start             timestamptz  NOT NULL DEFAULT NOW(),
-    rescheduled_event_time_start timestamptz           DEFAULT NULL,
-    event_time_end               timestamptz  NOT NULL DEFAULT NOW() + '2 hours',
-    category                     INT          REFERENCES event_categories (id) ON DELETE SET NULL,
-    submitted_by                 UUID         REFERENCES users (user_id) ON DELETE SET NULL,
-    hosted_by_club               uuid         REFERENCES clubs (club_id) ON DELETE SET NULL,
-    hosted_by_user               uuid         REFERENCES users (user_id) ON DELETE SET NULL,
-    is_public                    BOOLEAN      NOT NULL DEFAULT FALSE,
-    metadata                     jsonb        NOT NULL DEFAULT '{}',                          -- things for the event detail view, like font, background color
-    source                       event_source NOT NULL,
-    created_at                   timestamptz           DEFAULT NOW() NOT NULL,
-    updated_at                   timestamptz           DEFAULT NOW() NOT NULL,
+    event_id               UUID PRIMARY KEY      DEFAULT uuidv7(),
+    name                   VARCHAR(255) NOT NULL,
+    status                 event_status NOT NULL,
+    school_domain          VARCHAR(255) NOT NULL,
+    description            VARCHAR(500),
+    location_display_name  VARCHAR(100),
+    longitude              DECIMAL      NOT NULL,
+    latitude               DECIMAL      NOT NULL,
+    time_start             timestamptz  NOT NULL DEFAULT NOW(),
+    rescheduled_time_start timestamptz           DEFAULT NULL,                                -- maybe this goes in metadata?
+    time_end               timestamptz  NOT NULL DEFAULT NOW() + '2 hours',
+    category               INT          REFERENCES event_categories (id) ON DELETE SET NULL,
+    submitted_by           UUID         REFERENCES users (user_id) ON DELETE SET NULL,        -- even if an event is posted by a club, still record the user that posed it. for events from The View, it will be null
+    hosted_by_club         uuid         REFERENCES clubs (club_id) ON DELETE SET NULL,
+    hosted_by_user         uuid         REFERENCES users (user_id) ON DELETE SET NULL,
+    is_public              BOOLEAN      NOT NULL DEFAULT FALSE,
+    metadata               jsonb        NOT NULL DEFAULT '{}',                                -- things for the event detail view, like font, background color
+    source                 event_source NOT NULL,
+    created_at             timestamptz           DEFAULT NOW() NOT NULL,
+    updated_at             timestamptz           DEFAULT NOW() NOT NULL,
 
     CONSTRAINT chk_hosted_by CHECK ((hosted_by_user IS NULL AND hosted_by_club IS NOT NULL) OR
                                     (hosted_by_user IS NOT NULL AND hosted_by_club IS NULL)), -- todo: fix this. the set nulls will break this i think
-    CONSTRAINT chk_valid_start_end_time CHECK (event_time_end > event_time_start),
+    CONSTRAINT chk_valid_start_end_time CHECK (time_end > time_start),
     CONSTRAINT chk_view_posting_no_user CHECK (source <> 'THE_VIEW' OR submitted_by IS NULL)
 );
 
@@ -79,7 +79,7 @@ CREATE TABLE rsvps
 (
     user_id    uuid REFERENCES users (user_id) ON DELETE CASCADE,
     event_id   uuid REFERENCES events (event_id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, event_id),
+    PRIMARY KEY (event_id, user_id),
     status     rsvp_status NOT NULL,
     created_at timestamptz NOT NULL DEFAULT NOW(),
     updated_at timestamptz NOT NULL DEFAULT NOW()

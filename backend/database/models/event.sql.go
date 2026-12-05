@@ -12,18 +12,27 @@ import (
 )
 
 const getAllEvents = `-- name: GetAllEvents :many
-SELECT event_id, event_name, status, school_domain, description, location_display_name, longitude, latitude, event_time_start, rescheduled_event_time_start, event_time_end, category, submitted_by, hosted_by_club, hosted_by_user, is_public, metadata, source, created_at, updated_at
-FROM events
-ORDER BY created_at
+SELECT event_id, name, status, school_domain, description, location_display_name, longitude, latitude, time_start, rescheduled_time_start, time_end, category, submitted_by, hosted_by_club, hosted_by_user, is_public, metadata, source, created_at, updated_at
+FROM events e
+WHERE e.time_start > NOW()
+ORDER BY e.event_id
+OFFSET $1::INT LIMIT $2::INT
 `
+
+type GetAllEventsParams struct {
+	Offset int32 `json:"offset"`
+	Limit  int32 `json:"limit"`
+}
 
 // GetAllEvents
 //
-//	SELECT event_id, event_name, status, school_domain, description, location_display_name, longitude, latitude, event_time_start, rescheduled_event_time_start, event_time_end, category, submitted_by, hosted_by_club, hosted_by_user, is_public, metadata, source, created_at, updated_at
-//	FROM events
-//	ORDER BY created_at
-func (q *Queries) GetAllEvents(ctx context.Context) ([]Event, error) {
-	rows, err := q.db.Query(ctx, getAllEvents)
+//	SELECT event_id, name, status, school_domain, description, location_display_name, longitude, latitude, time_start, rescheduled_time_start, time_end, category, submitted_by, hosted_by_club, hosted_by_user, is_public, metadata, source, created_at, updated_at
+//	FROM events e
+//	WHERE e.time_start > NOW()
+//	ORDER BY e.event_id
+//	OFFSET $1::INT LIMIT $2::INT
+func (q *Queries) GetAllEvents(ctx context.Context, arg GetAllEventsParams) ([]Event, error) {
+	rows, err := q.db.Query(ctx, getAllEvents, arg.Offset, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
@@ -33,16 +42,16 @@ func (q *Queries) GetAllEvents(ctx context.Context) ([]Event, error) {
 		var i Event
 		if err := rows.Scan(
 			&i.EventID,
-			&i.EventName,
+			&i.Name,
 			&i.Status,
 			&i.SchoolDomain,
 			&i.Description,
 			&i.LocationDisplayName,
 			&i.Longitude,
 			&i.Latitude,
-			&i.EventTimeStart,
-			&i.RescheduledEventTimeStart,
-			&i.EventTimeEnd,
+			&i.TimeStart,
+			&i.RescheduledTimeStart,
+			&i.TimeEnd,
 			&i.Category,
 			&i.SubmittedBy,
 			&i.HostedByClub,
@@ -64,40 +73,35 @@ func (q *Queries) GetAllEvents(ctx context.Context) ([]Event, error) {
 }
 
 const getEventById = `-- name: GetEventById :one
-SELECT event_id, event_name, status, school_domain, description, location_display_name, longitude, latitude, event_time_start, rescheduled_event_time_start, event_time_end, category, submitted_by, hosted_by_club, hosted_by_user, is_public, metadata, source, created_at, updated_at
-FROM events
+SELECT e.event_id, e.name, e.description, e.hosted_by_user, e.hosted_by_club, e.source
+FROM events e
 WHERE event_id = $1
 `
 
+type GetEventByIdRow struct {
+	EventID      pgtype.UUID `json:"event_id"`
+	Name         string      `json:"name"`
+	Description  pgtype.Text `json:"description"`
+	HostedByUser pgtype.UUID `json:"hosted_by_user"`
+	HostedByClub pgtype.UUID `json:"hosted_by_club"`
+	Source       EventSource `json:"source"`
+}
+
 // GetEventById
 //
-//	SELECT event_id, event_name, status, school_domain, description, location_display_name, longitude, latitude, event_time_start, rescheduled_event_time_start, event_time_end, category, submitted_by, hosted_by_club, hosted_by_user, is_public, metadata, source, created_at, updated_at
-//	FROM events
+//	SELECT e.event_id, e.name, e.description, e.hosted_by_user, e.hosted_by_club, e.source
+//	FROM events e
 //	WHERE event_id = $1
-func (q *Queries) GetEventById(ctx context.Context, eventID pgtype.UUID) (Event, error) {
+func (q *Queries) GetEventById(ctx context.Context, eventID pgtype.UUID) (GetEventByIdRow, error) {
 	row := q.db.QueryRow(ctx, getEventById, eventID)
-	var i Event
+	var i GetEventByIdRow
 	err := row.Scan(
 		&i.EventID,
-		&i.EventName,
-		&i.Status,
-		&i.SchoolDomain,
+		&i.Name,
 		&i.Description,
-		&i.LocationDisplayName,
-		&i.Longitude,
-		&i.Latitude,
-		&i.EventTimeStart,
-		&i.RescheduledEventTimeStart,
-		&i.EventTimeEnd,
-		&i.Category,
-		&i.SubmittedBy,
-		&i.HostedByClub,
 		&i.HostedByUser,
-		&i.IsPublic,
-		&i.Metadata,
+		&i.HostedByClub,
 		&i.Source,
-		&i.CreatedAt,
-		&i.UpdatedAt,
 	)
 	return i, err
 }
